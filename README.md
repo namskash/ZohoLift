@@ -4,9 +4,7 @@
 
 # Zoho WorkDrive Uploader
 
-Back up configured local directories to Zoho WorkDrive through its API. Files remain online-only; this project does not use TrueSync or FUSE.
-
-## Demo
+Back up configured local directories to Zoho WorkDrive through its API. This project exists because I couldn't get TrueSync to work well on my Arch Linux setup :)
 
 <div align="center">
   <em><a href="https://youtu.be/ZPEfR_qXRRU">Watch a quick demo on YouTube</a></em>
