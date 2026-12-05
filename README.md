@@ -6,6 +6,16 @@
 
 Back up configured local directories to Zoho WorkDrive through its API. Files remain online-only; this project does not use TrueSync or FUSE.
 
+## Demo
+
+<div align="center">
+  <em><a href="https://youtu.be/ZPEfR_qXRRU">Watch a quick demo on YouTube</a></em>
+  <br>
+  <a href="https://youtu.be/ZPEfR_qXRRU">
+    <img src="./assets/demo-thumbnail.jpg" width="700" alt="Demo: Watch on YouTube">
+  </a>
+</div>
+
 ## Requirements
 
 - Python 3
