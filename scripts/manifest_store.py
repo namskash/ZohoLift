@@ -6,7 +6,6 @@ from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 MANIFEST = PROJECT_DIR / "state/manifest.json"
-LEGACY_DOCS_MANIFEST = PROJECT_DIR / "state/docs-manifest.json"
 
 
 def source_key_for(source):
@@ -18,34 +17,24 @@ def source_key_for(source):
 
 
 def read_manifest(source_key):
-    """Return (document, source_files_or_None), migrating legacy data in memory only."""
-    path = MANIFEST if MANIFEST.is_file() else None
-    if path is None and LEGACY_DOCS_MANIFEST.is_file():
-        path = LEGACY_DOCS_MANIFEST
-
-    if path is None:
-        return {"version": 2, "sources": {}}, None
-
+    """Return (document, source_files_or_None), creating an empty manifest if absent."""
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        MANIFEST.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        try:
+            fd = os.open(MANIFEST, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                json.dump({"version": 2, "sources": {}}, stream, indent=2)
+                stream.write("\n")
+        data = json.loads(MANIFEST.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        raise ValueError(f"Could not read manifest: {exc}") from exc
+        raise ValueError(f"Could not initialize or read manifest: {exc}") from exc
 
-    if "sources" not in data:
-        # Migrate the existing Docs-only manifest in memory; write the new schema
-        # only after a successful --apply run.
-        data = {
-            "version": 2,
-            "sources": {
-                "NK/Docs": {
-                    "remote_folder_id": None,
-                    "files": data.get("files", {}),
-                }
-            },
-        }
-    else:
-        data.setdefault("version", 2)
-        data.setdefault("sources", {})
+    if not isinstance(data, dict) or not isinstance(data.get("sources"), dict):
+        raise ValueError("Invalid manifest: expected a sources object")
+    data.setdefault("version", 2)
 
     entry = data["sources"].get(source_key)
     return data, entry.get("files", {}) if entry else None

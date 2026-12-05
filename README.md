@@ -61,7 +61,7 @@ At startup, the script reports source directory sizes, then recursively lists th
 
 ## Backup behavior
 
-- The per-source manifest is `state/manifest.json`. It tracks paths, file sizes, modification times, and remote IDs; it does not hash file contents.
+- The per-source manifest is `state/manifest.json`; it is created empty if missing, including during a dry run. It tracks paths, file sizes, modification times, and remote IDs; it does not hash file contents.
 - On an initial run, a same-path, same-size remote file may be assumed present; this does not verify its contents.
 - Remote-only files are preserved unless `--delete-remote` is supplied. Deletion applies only to manifest-tracked files whose remote IDs still match; directories are not deleted.
 - Candidate files over 250 MB are reported and skipped.
