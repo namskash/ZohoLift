@@ -15,7 +15,13 @@ Back up configured local directories to Zoho WorkDrive through its API. Files re
 
 ## First-time setup
 
-1. **Create OAuth credentials in Zoho.** In the Zoho API Console, create a Self Client, then generate a fresh, one-time grant token with the WorkDrive read/upload scopes. The deletion option additionally requires `WorkDrive.files.UPDATE`. Use the data center for your account; this project currently targets Zoho India (`.zoho.in`). See [the OAuth setup guide](docs/oauth-first-time-setup.md) for scope details.
+1. **Create OAuth credentials in Zoho.** In the Zoho API Console, create a Self Client, then generate a fresh, one-time grant token with these scopes:
+
+   ```text
+   WorkDrive.files.READ,WorkDrive.files.CREATE,WorkDrive.files.UPDATE
+   ```
+
+   Remove `WorkDrive.files.UPDATE` if you don't want deletions. Use the data center for your account; this project currently targets Zoho India (`.zoho.in`). 
 2. **Provide the client credentials and grant token to the setup shell.** Export `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, and `ZOHO_CODE_TEMP`. If you add these exports to `.zshrc` or `.bashrc`, reload that shell configuration or open a new shell so the variables are available. Then, from the project directory, run:
    ```sh
    python scripts/zoho_auth.py setup
